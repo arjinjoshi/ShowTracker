@@ -1,64 +1,37 @@
-import axios from 'axios';
+import axios from "axios";
+import { toSearchList, type TmdbItem } from "../utils/media";
+import type { Search } from "../redux/slices/SearchListSlice";
 
-// const apiKey:string = import.meta.env.VITE_TMDB_API_KEY as string ;`
-const accessToken:string = import.meta.env.VITE_TMDB_API_KEY_ACCESS_TOKEN as string ;
+const accessToken = import.meta.env.VITE_TMDB_API_KEY_ACCESS_TOKEN as string;
 
-const BASEURL = 'https://api.themoviedb.org/3/';
+const tmdb = axios.create({
+  baseURL: "https://api.themoviedb.org/3/",
+  headers: {
+    accept: "application/json",
+    Authorization: `Bearer ${accessToken}`,
+  },
+});
 
-export const searchResult = async (activeTab: string, query: string) => {
-    try{
-        const response = await axios.get(`${BASEURL}search/${activeTab}`,{
-            params: {
-                query: query 
-            },
-            headers: {
-                accept: 'application/json',
-                Authorization: `Bearer ${accessToken}`
-            }
-        })
-    
-         return response.data.results;
-    }catch(err){
-        console.log("Error while fetching search Result:", err);
-    }
-}
-export const fetchMovie = async (activeTab: string) => {
-    try{
-        const response = await axios.get(`${BASEURL}movie/${activeTab}`,{
-            headers: {
-                accept: 'application/json',
-                Authorization: `Bearer ${accessToken}`
-            }
-        })
-         return response.data.results;
-    }catch(err){
-        console.log("Error while fetching search Result:", err);
-    }
-}
-export const fetchTrendingDatas = async (activeTab: string) => {
-    try{
-        const response = await axios.get(`${BASEURL}trending/all/${activeTab}`,{
-            headers: {
-                accept: 'application/json',
-                Authorization: `Bearer ${accessToken}`
-            }
-        })
-         return response.data.results;
-    }catch(err){
-        console.log("Error while fetching search Result:", err);
-    }
-}
-export const fetchTVSeries = async (activeTab: string) => {
-    try{
-        const response = await axios.get(`${BASEURL}tv/${activeTab}`,{
-            headers: {
-                accept: 'application/json',
-                Authorization: `Bearer ${accessToken}`
-            }
-        })
-         return response.data.results;
-    }catch(err){
-        console.log("Error while fetching search Result:", err);
-    }
-}
+const getResults = async (path: string, params?: Record<string, string>) => {
+  const response = await tmdb.get<{ results: TmdbItem[] }>(path, { params });
+  return response.data.results ?? [];
+};
 
+/** Search movies or TV shows by name. */
+export const searchMovies = async (query: string): Promise<Search[]> =>
+  toSearchList(await getResults("search/movie", { query }), "movie");
+
+export const searchTVShows = async (query: string): Promise<Search[]> =>
+  toSearchList(await getResults("search/tv", { query }), "tv");
+
+/** now_playing | popular | top_rated | upcoming */
+export const fetchMovies = async (list: string): Promise<Search[]> =>
+  toSearchList(await getResults(`movie/${list}`), "movie");
+
+/** airing_today | on_the_air | popular | top_rated */
+export const fetchTVSeries = async (list: string): Promise<Search[]> =>
+  toSearchList(await getResults(`tv/${list}`), "tv");
+
+/** day | week — mixes movies and TV; people are filtered out. */
+export const fetchTrending = async (window: string): Promise<Search[]> =>
+  toSearchList(await getResults(`trending/all/${window}`));

@@ -1,16 +1,27 @@
-import { createSlice, type PayloadAction} from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { Search } from "./SearchListSlice";
-import { toast, Zoom } from "react-toastify";
+import { notify } from "../../utils/notify";
+
+const STORAGE_KEY = "watchListCollection";
 
 interface WatchListCollection {
     watchListCollection: Search[];
 }
 
-const stored = localStorage.getItem('watchListCollection');
+const load = (): Search[] => {
+    try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored ? (JSON.parse(stored) as Search[]) : [];
+    } catch {
+        return [];
+    }
+};
+
+const save = (items: Search[]) => localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
 
 const initialState: WatchListCollection = {
-    watchListCollection : stored ? JSON.parse(stored) as Search[] : []
-} 
+    watchListCollection: load(),
+};
 
 const WatchListSlice = createSlice({
     name: "watchlist",
@@ -18,66 +29,33 @@ const WatchListSlice = createSlice({
     reducers: {
         setwatchListCollection: (state, action: PayloadAction<Search[]>) => {
             state.watchListCollection = action.payload;
-        },     
+            save(state.watchListCollection);
+        },
         addToWatchListCollection: (state, action: PayloadAction<Search>) => {
-            const alreadyExist = state.watchListCollection.find( item => item.id === action.payload.id)
-            if(!alreadyExist){
-                state.watchListCollection.push(action.payload);
-                localStorage.setItem('watchListCollection', JSON.stringify(state.watchListCollection));
-                toast.success('Added to Watchlist Collection', {
-                    position: "top-center",
-                    autoClose: 2000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: false,
-                    draggable: true,
-                    progress: undefined,
-                    theme: "dark", 
-                    transition: Zoom,
-                });   
-            }
+            const alreadyExist = state.watchListCollection.some(item => item.id === action.payload.id);
+            if (alreadyExist) return;
+            state.watchListCollection.push(action.payload);
+            save(state.watchListCollection);
+            notify.success(`Added “${action.payload.original_title}” to your watchlist`);
         },
-        removeFromWatchListCollection: (state,action: PayloadAction<number>) => {
-            state.watchListCollection = state.watchListCollection.filter(
-                item => item.id !== action.payload
-            )
-            localStorage.setItem('watchListCollection', JSON.stringify(state.watchListCollection));
-            toast.error('Removed from Watchlist Collection', {
-                position: "top-center",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: true,
-                progress: undefined,
-                theme: "dark", 
-                transition: Zoom,
-            });
+        removeFromWatchListCollection: (state, action: PayloadAction<number>) => {
+            state.watchListCollection = state.watchListCollection.filter(item => item.id !== action.payload);
+            save(state.watchListCollection);
+            notify.removed("Removed from your watchlist");
         },
-        clearWatchListCollection: (state) => {
+        clearWatchListCollection: state => {
             state.watchListCollection = [];
-            localStorage.removeItem("watchListCollection");
-            toast.error('Watchlist Cleared', {
-                position: "top-center",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: true,
-                progress: undefined,
-                theme: "dark", 
-                transition: Zoom,
-            });
-        }
-    }
-})
-
+            localStorage.removeItem(STORAGE_KEY);
+            notify.removed("Watchlist cleared");
+        },
+    },
+});
 
 export const {
     setwatchListCollection,
     addToWatchListCollection,
     removeFromWatchListCollection,
-    clearWatchListCollection
+    clearWatchListCollection,
 } = WatchListSlice.actions;
 
 export default WatchListSlice.reducer;

@@ -1,73 +1,142 @@
-# React + TypeScript + Vite
+# ShowTracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A movie and TV tracker built with React, TypeScript and Redux Toolkit. Browse what's trending, search any film or series, keep a watchlist of things to see, and record what you've already watched. All data comes from [The Movie Database (TMDB)](https://www.themoviedb.org/).
 
-Currently, two official plugins are available:
+Your watchlist, watched list and theme preference are saved in the browser (`localStorage`), so there's no sign-up and no backend.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
 
-## React Compiler
+- **Trending:** the top movies and shows for today or this week, ranked. Today's #1 title is the backdrop behind the home-page hero.
+- **Search:** look up movies or TV shows by title and switch between the two without retyping.
+- **Movies:** Now playing, Popular, Top rated and Upcoming lists.
+- **TV shows:** Airing today, On the air, Popular and Top rated lists.
+- **Watchlist and Watched:** add or remove a title from any poster using the bookmark and eye buttons. The navbar shows how many titles each list holds. Each list has a Clear all button, which asks you to confirm first.
+- **Light and dark mode:** follows your system setting on the first visit, toggles from the navbar, and is remembered after that. The theme is applied before the first paint, so the page never flashes the wrong colours.
+- **Responsive and accessible:** the poster grid runs from 2 to 6 columns, keyboard focus is always visible, and reduced-motion settings are respected.
+- **Feedback:** toast notifications on every add and remove, plus loading skeletons, empty states and error messages.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech stack
 
-## Expanding the ESLint configuration
+| Area | Library |
+| --- | --- |
+| UI | React 19, TypeScript |
+| Build | Vite 7 |
+| Styling | Tailwind CSS 4 (CSS-variable theme tokens) |
+| State | Redux Toolkit, React Redux |
+| Routing | React Router 7 |
+| HTTP | Axios |
+| Icons | lucide-react |
+| Notifications | react-toastify |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Prerequisites
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Node.js 20 or newer
+- A free TMDB account and its **API Read Access Token**. Create one under TMDB → Settings → API.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Setup
+
+```bash
+git clone https://github.com/arjinjoshi/ShowTracker.git
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+cd ShowTracker
 ```
+
+```bash
+npm install
+```
+
+Copy the example env file and add your token:
+
+```bash
+cp .env.example .env
+```
+
+```env
+VITE_TMDB_API_KEY=your_api_key            # optional, not currently used
+VITE_TMDB_API_KEY_ACCESS_TOKEN=your_read_access_token
+```
+
+### Run it
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server with hot reload |
+| `npm run build` | Type-check and build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
+
+## Project structure
+
+```
+src/
+├── api/api.ts              # TMDB client: search, movie/tv lists, trending
+├── components/
+│   ├── Navbar.tsx          # Sticky nav with list counts and the theme toggle
+│   ├── ThemeToggle.tsx     # Sun/moon button
+│   ├── Hero.tsx            # Home opener with backdrop and search
+│   ├── Searchbar.tsx       # Search form and the movie/TV selector
+│   ├── ResultGrid.tsx      # Search results
+│   ├── TrendingDatas.tsx   # Ranked trending section
+│   ├── MediaGrid.tsx       # Responsive grid with loading, error and empty states
+│   ├── MediaCard.tsx       # Poster card with watchlist and watched toggles
+│   ├── SegmentedTabs.tsx   # Pill switcher used for every list
+│   ├── PageHeader.tsx
+│   └── EmptyState.tsx
+├── hooks/
+│   ├── hooks.ts            # Typed Redux hooks
+│   └── useMediaList.ts     # Fetch-on-change hook that ignores stale responses
+├── pages/
+│   ├── HomePage.tsx
+│   ├── BrowsePage.tsx      # Shared layout for Movies and TV shows
+│   ├── Movies.tsx
+│   ├── TVShows.tsx
+│   ├── CollectionPage.tsx  # Shared layout for Watchlist and Watched
+│   ├── WatchList.tsx
+│   └── WatchHistory.tsx
+├── redux/
+│   ├── slices/             # search, watchList and watchHistory slices
+│   └── store/store.ts
+├── theme/                  # ThemeProvider and useTheme
+├── utils/
+│   ├── media.ts            # Converts TMDB results to one shape; image URL helpers
+│   └── notify.ts           # Shared toast options
+└── index.css               # Palette and light/dark theme tokens
+```
+
+## Theming
+
+The palette is defined once in `src/index.css`. Each theme maps it onto semantic tokens such as `--bg`, `--surface`, `--fg`, `--muted` and `--accent`. The `@theme inline` block exposes those tokens as Tailwind utilities, for example `bg-surface`, `text-muted` and `bg-accent`.
+
+| Colour | Hex | Dark mode | Light mode |
+| --- | --- | --- | --- |
+| Charcoal | `#262626` | Page background | Text on the orange accent |
+| Navy | `#213448` | Cards, navbar | Body text, hero backdrop |
+| Sage cream | `#E2E8CE` | Body text | Secondary surfaces |
+| Sage | `#ACBFA4` | Muted text | Muted text (darkened for contrast) |
+| Orange | `#FF7F11` | Accent, active states | Accent (darker shade for text) |
+
+The theme is stored on `<html data-theme="light|dark">`. A small inline script in `index.html` sets it before React loads, and `ThemeProvider` keeps it in sync with `localStorage`.
+
+## Deployment
+
+The project includes a `vercel.json` with an SPA rewrite, so client-side routes work on refresh. To deploy on Vercel:
+
+1. Import the repository.
+2. Add `VITE_TMDB_API_KEY_ACCESS_TOKEN` as an environment variable.
+3. Deploy. Vercel detects the Vite build automatically.
+
+## Credits
+
+Movie and TV data and images are provided by [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.

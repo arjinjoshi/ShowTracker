@@ -1,13 +1,117 @@
 @import "tailwindcss";
 
-:root{
-  --var1: rgb(38, 38, 38);
-  --var2: rgb(226, 232, 206);
-  --var3: rgb(172, 191, 164);
-  --var4: rgb(255, 127, 17);
-  --var5: rgb(33, 52, 72);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+  Palette (unchanged from v1):
+    charcoal  #262626   sage-cream #E2E8CE   sage #ACBFA4
+    orange    #FF7F11   navy       #213448
+  Each theme maps those onto semantic tokens below.
+*/
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef1e4;
+  --surface: #f8f9f2;
+  --surface-2: #e2e8ce;
+  --fg: #213448;
+  --muted: #56684f;
+  --line: rgb(33 52 72 / 0.14);
+  --accent: #ff7f11;
+  --accent-ink: #262626;
+  --accent-text: #b85400;
+  --nav: rgb(238 241 228 / 0.82);
+  --hero-fade: #eef1e4;
 }
 
-* {
-  font-family: 'helvetica-neue';
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #262626;
+  --surface: #213448;
+  --surface-2: #2c4259;
+  --fg: #e2e8ce;
+  --muted: #acbfa4;
+  --line: rgb(226 232 206 / 0.12);
+  --accent: #ff7f11;
+  --accent-ink: #262626;
+  --accent-text: #ff9a40;
+  --nav: rgb(33 52 72 / 0.86);
+  --hero-fade: #262626;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-nav: var(--nav);
+  --color-hero-fade: var(--hero-fade);
+
+  --font-sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+
+/* Rank numerals on trending posters: outlined display type. */
+.rank-numeral {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 2px #e2e8ce;
+  text-shadow: 0 4px 24px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Toast colours follow the theme tokens. */
+.Toastify__toast {
+  font-family: var(--font-sans);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
 }
